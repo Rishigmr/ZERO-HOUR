@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="theme-color" content="#07090d">
-<title>ZERO HOUR | Command Hub </title>
+<title>ZERO HOUR — Command Hub</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#ff2020;--red2:#8b0000;--cyan:#21d8ff;--green:#50ff79;--gold:#ffc928;--panel:rgba(7,9,13,.72);--line:rgba(255,255,255,.12)}
@@ -43,11 +43,11 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <div id="boot"><div class="bootbox"><img class="bootlogo" src="logo.png"><div class="loader"><i></i></div><div class="boottxt">SECURE WARZONE SESSION</div></div></div>
-<div id="authGate" class="authGate"><div class="authCard"><img src="logo.png"><h2>VERIFYING PLAYER</h2><p>Checking your RM WARZONE account session...</p><div class="authSpin"></div></div></div>
+<div id="authGate" class="authGate"><div class="authCard"><img src="logo.png"><h2>VERIFYING PLAYER</h2><p>Verifying active squad session...</p><div class="authSpin"></div></div></div>
 <div class="overlay"></div><div class="scanlines"></div>
 <div class="particle p1"></div><div class="particle p2"></div><div class="particle p3"></div><div class="particle p4"></div><div class="particle p5"></div><div class="particle p6"></div><div class="particle p7"></div><div class="particle p8"></div>
 <div class="main" id="lobbyApp" style="visibility:hidden">
-<header class="topbar"><img class="logo" src="logo.png" alt="RM WARZONE"><div class="topActions"><button class="iconBtn" onclick="openModal('newsModal')">◈ NEWS</button><button class="iconBtn" onclick="openPanel('profilePanel')">PROFILE</button></div><div class="profile" onclick="openPanel('profilePanel')"><div class="avatar">👤</div><div><div class="username" id="playerName">RISHI</div><div class="status">● ONLINE</div></div></div></header>
+<header class="topbar"><img class="logo" src="logo.png" alt="ZERO HOUR"><div class="topActions"><button class="iconBtn" onclick="openModal('newsModal')">◈ NEWS</button><button class="iconBtn" onclick="openPanel('profilePanel')">PROFILE</button></div><div class="profile" onclick="openPanel('profilePanel')"><div class="avatar">👤</div><div><div class="username" id="playerName">RISHI</div><div class="status">● ONLINE</div></div></div></header>
 <div class="currency"><div class="money"><span class="coin">🪙</span> <span id="coinValue">1000</span></div><div class="money"><span class="gem">💎</span> <span id="gemValue">10</span></div></div>
 <nav class="side-menu">
 <button class="menu-btn" onclick="openPanel('shopPanel')">🛒 SHOP <small>›</small></button>
@@ -58,7 +58,7 @@ button{font:inherit;color:inherit}
 <button class="menu-btn" onclick="openPanel('settingsPanel')">⚙ SETTINGS <small>›</small></button>
 </nav>
 <main class="center"><div id="threeDScene"></div><div class="ready">READY FOR BATTLE</div><div class="subtitle">SEASON 01 • ONLINE WARZONE • SECURE SESSION</div><button class="play" id="playBtn" onclick="startGame()">⚔ PLAY NOW</button></main>
-<footer class="bottom"><div>RM WARZONE • BUILD 01.00</div><div><span class="serverDot">● SERVER ONLINE</span> &nbsp;•&nbsp; ASIA</div></footer>
+<footer class="bottom"><div>ZERO HOUR • BUILD 01.00</div><div><span class="serverDot">● SERVER ONLINE</span> &nbsp;•&nbsp; ASIA</div></footer>
 </div>
 <!-- PROFILE -->
 <section class="panel" id="profilePanel"><div class="panelHead"><h2>PLAYER PROFILE</h2><button class="close" onclick="closePanels()">✕</button></div><div class="panelBody"><div class="card"><div class="row"><div><div class="muted">CALLSIGN</div><strong id="profileName">RISHI</strong></div><span class="badge">ONLINE</span></div><div class="muted" id="profileEmail">player account</div></div><div class="statGrid"><div class="stat"><b>01</b><span>LEVEL</span></div><div class="stat"><b>68%</b><span>SEASON XP</span></div><div class="stat"><b>0</b><span>VICTORIES</span></div><div class="stat"><b>0</b><span>ELIMINATIONS</span></div></div><div class="card"><h3>ACCOUNT SESSION</h3><div class="muted">Your login session is protected by Firebase Authentication.</div><button class="action" style="margin-top:10px" onclick="logout()">LOG OUT</button></div></div></section>
@@ -75,7 +75,7 @@ button{font:inherit;color:inherit}
 <!-- FRIENDS -->
 <div class="modal" id="friendsModal"><div class="modalBox"><div class="modalHead"><h2>FRIENDS</h2><button class="close" onclick="closeModal('friendsModal')">✕</button></div><div class="modalContent"><div class="tabs"><button class="tab selected">ONLINE 3</button><button class="tab">ALL 6</button></div><div class="listItem"><div class="miniAvatar">🟢</div><div class="grow"><strong>Player45</strong><small>In Lobby</small></div><button class="action" onclick="toast('Invite sent')">INVITE</button></div><div class="listItem"><div class="miniAvatar">🔵</div><div class="grow"><strong>SniperX</strong><small>In Match</small></div><span class="badge">PLAYING</span></div><div class="listItem"><div class="miniAvatar">🟢</div><div class="grow"><strong>Ghost</strong><small>Online</small></div><button class="action" onclick="toast('Invite sent')">INVITE</button></div><div class="notice" style="margin-top:12px">Friends are currently represented as lobby data. Full real-time multiplayer/friend synchronization will be connected through the multiplayer backend later.</div></div></div></div>
 <!-- NEWS -->
-<div class="modal" id="newsModal"><div class="modalBox"><div class="modalHead"><h2>WARZONE NEWS</h2><button class="close" onclick="closeModal('newsModal')">✕</button></div><div class="modalContent"><div class="card"><div class="newsTag">SEASON 01</div><h3 style="margin:5px 0">THE WARZONE OPENS</h3><div class="muted">The official RM WARZONE lobby is now online. More weapons, missions, maps and multiplayer systems are planned for future builds.</div></div><div class="card"><div class="newsTag">SYSTEM</div><h3 style="margin:5px 0">ACCOUNT SECURITY</h3><div class="muted">Player sessions are protected through Firebase Authentication.</div></div></div></div></div>
+<div class="modal" id="newsModal"><div class="modalBox"><div class="modalHead"><h2>WARZONE NEWS</h2><button class="close" onclick="closeModal('newsModal')">✕</button></div><div class="modalContent"><div class="card"><div class="newsTag">SEASON 01</div><h3 style="margin:5px 0">THE WARZONE OPENS</h3><div class="muted">The official ZERO HOUR lobby is now online. More weapons, missions, maps and multiplayer systems are planned for future builds.</div></div><div class="card"><div class="newsTag">SYSTEM</div><h3 style="margin:5px 0">ACCOUNT SECURITY</h3><div class="muted">Player sessions are protected through Firebase Authentication.</div></div></div></div></div>
 <div class="toast" id="toast"></div>
 <audio id="clickSound" src="https://www.soundjay.com/buttons/button-16.mp3"></audio>
 <script>
@@ -105,7 +105,7 @@ function loadLocalData(){try{coins=Number(localStorage.getItem('rmCoins')||1000)
 function saveLocalData(){try{localStorage.setItem('rmCoins',coins);localStorage.setItem('rmGems',gems)}catch(e){}}
 function buyItem(name,cost){playSound();if(coins<cost){toast('Not enough virtual coins');return}coins-=cost;saveLocalData();$('coinValue').textContent=coins;toast(name+' added to inventory • 🪙 -'+cost)}
 function logout(){playSound();auth.signOut().then(()=>window.location.replace('index.html')).catch(()=>window.location.replace('index.html'))}
-function startGame(){if(!currentUser){window.location.replace('index.html');return}playSound();const b=$('playBtn');b.textContent='⏳ ENTERING WARZONE...';b.disabled=true;toast('Secure session confirmed');setTimeout(()=>window.location.href='dashboard.html',1500)}
+function startGame(){if(!currentUser){window.location.replace('index.html');return}playSound();const b=$('playBtn');b.textContent='⏳ ENTERING WARZONE...';b.disabled=true;toast('Secure session confirmed');setTimeout(()=>window.location.href='zero-hour.html',1200)}
 /* Firebase login gate: lobby cannot be opened as an anonymous page. */
 auth.onAuthStateChanged(user=>{if(!user){window.location.replace('index.html');return}displayUser(user);loadLocalData();$('authGate').classList.add('hide');$('lobbyApp').style.visibility='visible';setTimeout(()=>$('boot').classList.add('hide'),350)});
 /* Close panels when clicking outside */
