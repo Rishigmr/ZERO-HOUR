@@ -917,6 +917,79 @@ const skillCooldown = {
 /* =========================================================
    MISSIONS
 ========================================================= */
+    /* =========================================================
+   STORY SYSTEM — EPISODE 01: EMBER PROTOCOL (5 CHAPTERS)
+========================================================= */
+
+const STORY_EPISODE_01 = {
+  code: "EP 01",
+  title: "EMBER PROTOCOL",
+  motto: "STRIKE FAST. SURVIVE TOGETHER.",
+  chapters: [
+    {
+      id: 1,
+      code: "CH 01",
+      name: "BREACH POINT",
+      waveTrigger: 1,
+      speaker: "BRICK (LEAD)",
+      objective: "Hold the perimeter and clear the initial hostiles",
+      briefing: "Perimeter breached. Stay tight—we strike fast and cover each other.",
+      debrief: "Breach secured. Pushing deeper into the sector."
+    },
+    {
+      id: 2,
+      code: "CH 02",
+      name: "SIGNAL BLACKOUT",
+      waveTrigger: 2,
+      speaker: "GLITCH (TECH)",
+      objective: "Survive the fast flankers while comms reroute",
+      briefing: "Hostile relays jammed our comms! Watch the flanks—fast movers incoming.",
+      debrief: "Signal patched. Telemetry lock restored."
+    },
+    {
+      id: 3,
+      code: "CH 03",
+      name: "RECON UNDER FIRE",
+      waveTrigger: 3,
+      speaker: "SPARK (SCOUT)",
+      objective: "Push through heavy armor and ambush waves",
+      briefing: "Heavy targets spotted ahead! Keep moving—don't let them pin you down.",
+      debrief: "Recon lane cleared. Eyes on the next ridge."
+    },
+    {
+      id: 4,
+      code: "CH 04",
+      name: "DEADEYE OVERLOOK",
+      waveTrigger: 4,
+      speaker: "SHADE (MARKSMAN)",
+      objective: "Eliminate high-pressure squads across the grid",
+      briefing: "I have eyes on the high ground. Pick your shots—hostiles are swarming.",
+      debrief: "Overlook locked down. Final push is green."
+    },
+    {
+      id: 5,
+      code: "CH 05",
+      name: "ZERO HOUR",
+      waveTrigger: 5,
+      speaker: "BRICK (LEAD)",
+      objective: "Survive the final assault and take down the threat",
+      briefing: "This is it. Zero Hour—strike hard, watch your six, and survive together.",
+      debrief: "Ember Protocol complete. Sector stabilized."
+    }
+  ]
+};
+
+let currentChapterIndex = 0;
+
+function getChapterForWave(currentWave){
+  let activeIdx = 0;
+  for(let i = 0; i < STORY_EPISODE_01.chapters.length; i++){
+    if(currentWave >= STORY_EPISODE_01.chapters[i].waveTrigger){
+      activeIdx = i;
+    }
+  }
+  return activeIdx;
+}  
 
 let missionIndex = 0;
 
