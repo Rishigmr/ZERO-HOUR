@@ -575,10 +575,13 @@ html,body{
 
   </div>
 
-  <div class="centerInfo">
+    <div class="centerInfo">
+    <div id="storyTag" style="font-size:10px;letter-spacing:2px;color:#ff6b79;font-weight:900;">EP 01 • EMBER PROTOCOL</div>
+    <div id="chapterText" style="font-size:13px;font-weight:800;color:#ffd83d;margin-top:2px;">CH 01: BREACH POINT • BRICK (LEAD)</div>
     <div id="waveText">WAVE 1</div>
     <div id="missionText">MISSION: KILL 10 ENEMIES</div>
-  </div>
+    </div>
+      
 
   <div id="bossBarWrap">
     <div id="bossName">WARLORD</div>
@@ -586,7 +589,21 @@ html,body{
       <div id="bossFill"></div>
     </div>
   </div>
-
+      
+  <div id="radioPopup" style="display:none;position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px;pointer-events:auto;">
+    <div style="width:min(440px,92vw);background:rgba(9,13,20,.96);border:1px solid rgba(255,59,78,.45);border-left:4px solid #ff2438;border-radius:14px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.8);text-align:left;">
+      <div id="radioMeta" style="font-size:10px;letter-spacing:2px;color:#ff6b79;font-weight:900;">EP 01 • CH 01: BREACH POINT</div>
+      <div id="radioSpeaker" style="font-size:15px;font-weight:900;color:#ffd83d;margin-top:6px;">BRICK (LEAD)</div>
+      <p id="radioBriefing" style="font-size:13px;color:#e5e9f0;line-height:1.65;margin-top:10px;"></p>
+      <div style="font-size:11px;color:#9da5b4;margin-top:10px;">OBJECTIVE: <span id="radioObjective" style="color:#fff;font-weight:700;"></span></div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button id="radioContinueBtn" style="flex:1;padding:11px;border:0;border-radius:8px;background:#ff2438;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">CONTINUE</button>
+        <button id="radioSkipBtn" style="padding:11px 14px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(255,255,255,.06);color:#ccc;font-weight:800;font-size:12px;cursor:pointer;">SKIP</button>
+      </div>
+    </div>
+  </div>
+      
+      
   <div id="crosshair"></div>
   <div id="hitMarker">✦</div>
   <div id="toast"></div>
