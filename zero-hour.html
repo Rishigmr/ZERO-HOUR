@@ -1007,7 +1007,52 @@ function getChapterForWave(currentWave){
   }
   return activeIdx;
 }  
+let briefedChapters = new Set();
+let storyPaused = false;
 
+function showChapterBriefing(chapterIdx){
+  const ch = STORY_EPISODE_01.chapters[chapterIdx];
+  if(!ch || briefedChapters.has(ch.id)) return;
+
+  briefedChapters.add(ch.id);
+  storyPaused = true;
+
+  const metaEl = document.getElementById("radioMeta");
+  const speakerEl = document.getElementById("radioSpeaker");
+  const briefingEl = document.getElementById("radioBriefing");
+  const objectiveEl = document.getElementById("radioObjective");
+  const popupEl = document.getElementById("radioPopup");
+
+  if(metaEl) metaEl.textContent = `${STORY_EPISODE_01.code} • ${ch.code}: ${ch.name}`;
+  if(speakerEl) speakerEl.textContent = ch.speaker;
+  if(briefingEl) briefingEl.textContent = `"${ch.briefing}"`;
+  if(objectiveEl) objectiveEl.textContent = ch.objective.toUpperCase();
+  if(popupEl) popupEl.style.display = "flex";
+}
+
+function closeChapterBriefing(){
+  const popupEl = document.getElementById("radioPopup");
+  if(popupEl) popupEl.style.display = "none";
+  storyPaused = false;
+}
+
+const radioContinueBtn = document.getElementById("radioContinueBtn");
+const radioSkipBtn = document.getElementById("radioSkipBtn");
+if(radioContinueBtn) radioContinueBtn.addEventListener("click", closeChapterBriefing);
+if(radioSkipBtn) radioSkipBtn.addEventListener("click", closeChapterBriefing);
+
+function syncStoryWithWave(){
+  const nextIdx = getChapterForWave(wave);
+  if(nextIdx !== currentChapterIndex){
+    const prevCh = STORY_EPISODE_01.chapters[currentChapterIndex];
+    if(prevCh && prevCh.debrief && typeof showToast === "function"){
+      showToast(prevCh.debrief.toUpperCase());
+    }
+    currentChapterIndex = nextIdx;
+    showChapterBriefing(currentChapterIndex);
+  }
+}
+      
 let missionIndex = 0;
 
 const missions = [
