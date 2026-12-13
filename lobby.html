@@ -3,38 +3,427 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<meta name="theme-color" content="#07090d">
-<title>ZERO HOUR — Command Hub</title>
+<meta name="theme-color" content="#05060a">
+<title>KRONOS REALMS — ZERO HOUR // Command Hub 3D</title>
+<link rel="icon" href="logo2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--red:#ff2020;--red2:#8b0000;--cyan:#21d8ff;--green:#50ff79;--gold:#ffc928;--panel:rgba(7,9,13,.72);--line:rgba(255,255,255,.12)}
-html,body{width:100%;height:100%;overflow:hidden;background:#030406;color:#fff;font-family:Arial,Helvetica,sans-serif}
-body{background:#050505 url('bg.jpg') center/cover no-repeat}
-button{font:inherit;color:inherit}
-#boot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#030406;transition:.45s}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --red:#ff1e32;
+  --red-dark:#7a000d;
+  --crimson:#b80018;
+  --amber:#ff8c24;
+  --gold:#ffd24c;
+  --cyan:#29e3ff;
+  --green:#3eff8b;
+  --panel:rgba(7,9,15,0.78);
+  --panel-solid:rgba(8,10,16,0.95);
+  --line:rgba(255,30,50,0.24);
+  --line-soft:rgba(255,255,255,0.11);
+}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:#030407;color:#f5f7fb;
+  font-family:'Rajdhani',Arial,Helvetica,sans-serif;
+  user-select:none;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* FULLSCREEN 3D WORLD CANVAS */
+#worldCanvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:0;display:block;
+}
+.bg-vignette{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 32%, rgba(2,3,6,0.72) 88%, rgba(0,0,0,0.94) 100%),
+    linear-gradient(180deg, rgba(3,4,8,0.75) 0%, transparent 18%, transparent 80%, rgba(3,4,8,0.88) 100%);
+}
+.hazard-frame{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  border:1px solid rgba(255,30,50,0.16);
+  box-shadow:inset 0 0 65px rgba(255,15,35,0.12);
+}
+.scanlines{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,0.016) 0 1px,transparent 1px 4px);
+  opacity:0.45;
+}
+
+/* BOOT & AUTH OVERLAYS */
+#boot{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at center,#11060b 0%,#030407 100%);
+  transition:opacity .45s ease;
+}
 #boot.hide{opacity:0;pointer-events:none}
-.bootbox{text-align:center;width:min(390px,88vw)}
-.bootlogo{width:210px;max-width:70%;filter:drop-shadow(0 0 10px red) drop-shadow(0 0 25px #600)}
-.loader{height:4px;background:#191b20;border-radius:20px;margin:22px 0 10px;overflow:hidden}.loader i{display:block;height:100%;width:35%;background:linear-gradient(90deg,transparent,var(--red),#fff,var(--red));animation:load 1.2s infinite}
-.boottxt{font-size:11px;letter-spacing:3px;color:#999}
-@keyframes load{to{transform:translateX(290%)}}
-.overlay{position:fixed;inset:0;z-index:0;background:linear-gradient(90deg,rgba(0,0,0,.94),rgba(0,0,0,.34),rgba(0,0,0,.9)),linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.78))}
-.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px);mix-blend-mode:screen;opacity:.4}
-.particle{position:absolute;width:3px;height:3px;background:red;border-radius:50%;box-shadow:0 0 12px red;animation:float 7s linear infinite;opacity:.7}.p1{left:5%;animation-delay:0s}.p2{left:15%;animation-delay:2s}.p3{left:25%;animation-delay:4s}.p4{left:38%;animation-delay:1s}.p5{left:52%;animation-delay:3s}.p6{left:65%;animation-delay:5s}.p7{left:78%;animation-delay:2s}.p8{left:90%;animation-delay:4s}
-@keyframes float{0%{transform:translateY(100vh);opacity:0}20%{opacity:1}100%{transform:translateY(-10vh);opacity:0}}
-.main{position:relative;z-index:2;width:100%;height:100vh}
-.topbar{position:absolute;top:15px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;z-index:10}.logo{width:170px;filter:drop-shadow(0 0 8px red) drop-shadow(0 0 20px #600)}
-.profile{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(14px);cursor:pointer;box-shadow:0 8px 30px #0008}.avatar{width:43px;height:43px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;background:radial-gradient(circle,#252525,#080808);box-shadow:0 0 16px #f002}.username{font-size:14px;font-weight:900;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status{font-size:10px;color:var(--green);letter-spacing:1px;margin-top:3px}.topActions{display:flex;gap:7px;margin-left:auto;margin-right:12px}.iconBtn{border:1px solid var(--line);background:#0009;border-radius:10px;padding:9px 11px;cursor:pointer;backdrop-filter:blur(10px);transition:.2s}.iconBtn:hover{border-color:#f44;transform:translateY(-2px)}
-.currency{position:absolute;top:79px;right:22px;display:flex;gap:8px;z-index:10}.money{padding:8px 13px;background:#000a;border:1px solid var(--line);border-radius:11px;backdrop-filter:blur(10px);font-weight:800;font-size:13px}.money span{color:#fff}.coin{color:var(--gold)}.gem{color:#5de8ff}
-.side-menu{position:absolute;top:50%;left:22px;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;width:165px}.menu-btn{width:100%;padding:12px 13px;border:1px solid transparent;border-left:4px solid var(--red);border-radius:8px;color:#fff;background:#000a;text-align:left;font-weight:900;cursor:pointer;backdrop-filter:blur(10px);transition:.25s}.menu-btn:hover,.menu-btn.active{transform:translateX(7px);background:linear-gradient(90deg,#650000aa,#120000aa);border-color:#f223;box-shadow:0 0 20px #f002}.menu-btn small{float:right;color:#777;font-weight:normal}
-.center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(610px,65vw)}
-#threeDScene{width:360px;height:285px;margin:auto;position:relative;display:flex;align-items:center;justify-content:center}.ready{font-size:28px;font-weight:900;letter-spacing:4px;text-shadow:0 0 10px red,0 0 25px #700}.subtitle{margin-top:6px;color:#aaa;letter-spacing:2px;font-size:12px}.play{margin-top:21px;width:250px;padding:16px;border:1px solid #ff7777;border-radius:10px;background:linear-gradient(90deg,#720000,#f01818,#720000);color:#fff;font-size:21px;font-weight:900;letter-spacing:3px;cursor:pointer;box-shadow:0 0 15px red,0 0 35px #f007;animation:pulse 2s infinite;transition:.25s}.play:hover{transform:scale(1.05)}.play:disabled{cursor:wait;opacity:.65;animation:none}@keyframes pulse{0%,100%{box-shadow:0 0 15px red}50%{box-shadow:0 0 32px red,0 0 58px #f005}}
-.bottom{position:absolute;bottom:15px;left:22px;right:22px;display:flex;justify-content:space-between;color:#888;font-size:11px;letter-spacing:1px}.serverDot{color:var(--green)}
-.panel{position:fixed;z-index:50;right:20px;top:92px;width:min(390px,calc(100vw - 40px));max-height:calc(100vh - 120px);overflow:auto;background:rgba(7,9,13,.94);border:1px solid #ffffff1c;border-radius:18px;backdrop-filter:blur(22px);box-shadow:0 20px 70px #000b;transform:translateX(120%);transition:.3s}.panel.open{transform:translateX(0)}.panelHead{display:flex;justify-content:space-between;align-items:center;padding:18px;border-bottom:1px solid var(--line)}.panelHead h2{font-size:17px;letter-spacing:2px}.close{border:0;background:#ffffff0d;border-radius:8px;padding:6px 10px;cursor:pointer}.panelBody{padding:18px}.card{background:#ffffff06;border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:11px}.card h3{font-size:13px;letter-spacing:1px;margin-bottom:7px}.muted{color:#8e939b;font-size:12px;line-height:1.55}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}.badge{padding:4px 7px;border-radius:7px;font-size:9px;background:#102714;color:var(--green);border:1px solid #50ff7930}.danger{color:#ff6d6d}.action{border:1px solid #ff3434;background:#5d0000aa;border-radius:8px;padding:8px 11px;cursor:pointer}.action:hover{background:#920000}.switch{width:44px;height:23px;border-radius:20px;background:#333;position:relative;cursor:pointer}.switch i{position:absolute;width:17px;height:17px;left:3px;top:3px;border-radius:50%;background:#aaa;transition:.2s}.switch.on{background:#680000}.switch.on i{left:24px;background:#fff}
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;z-index:100;padding:11px 17px;border:1px solid #ffffff20;border-radius:10px;background:#07090ddd;backdrop-filter:blur(12px);font-size:12px;transition:.25s;box-shadow:0 10px 40px #000}.toast.show{transform:translate(-50%,0);opacity:1}
-.modal{position:fixed;inset:0;z-index:80;background:#000b;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modalBox{width:min(460px,94vw);background:#080a0f;border:1px solid #ffffff18;border-radius:18px;box-shadow:0 25px 100px #000;overflow:hidden}.modalHead{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modalHead h2{font-size:17px;letter-spacing:2px}.modalContent{padding:20px}.notice{padding:12px;border:1px solid #ff292933;background:#ff101008;border-radius:10px;color:#aaa;font-size:11px;line-height:1.55}.tabs{display:flex;gap:6px;margin-bottom:12px}.tab{flex:1;border:1px solid var(--line);background:#fff5;border-radius:8px;padding:9px;cursor:pointer;font-weight:bold}.tab.selected{background:#650000;border-color:#f33}.listItem{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #fff1}.miniAvatar{width:38px;height:38px;border-radius:50%;border:1px solid #f33;background:#111;display:grid;place-items:center}.grow{flex:1}.listItem strong{font-size:12px}.listItem small{display:block;color:#777;margin-top:3px}.progress{height:7px;background:#222;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#7b0000,#ff3030);width:68%}.newsTag{font-size:9px;color:#ff6d6d;letter-spacing:1px}.bigNum{font-size:24px;font-weight:900}.statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff4}.stat b{display:block;font-size:17px}.stat span{font-size:9px;color:#777;letter-spacing:1px}
-.authGate{position:fixed;inset:0;z-index:200;background:#030406;display:flex;align-items:center;justify-content:center}.authGate.hide{display:none}.authCard{width:min(430px,92vw);padding:28px;border:1px solid #ffffff18;border-radius:18px;background:#090b10;box-shadow:0 25px 100px #000}.authCard img{display:block;width:190px;margin:0 auto 18px}.authCard h2{text-align:center;font-size:16px;letter-spacing:3px;margin-bottom:8px}.authCard p{text-align:center;color:#888;font-size:11px;margin-bottom:20px}.authSpin{width:30px;height:30px;border:3px solid #333;border-top-color:#f22;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}@keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:800px){.topbar{left:10px;right:10px}.logo{width:130px}.topActions{display:none}.profile{padding:7px 9px}.username{max-width:95px}.side-menu{left:9px;width:120px;gap:7px}.menu-btn{padding:10px 9px;font-size:11px}.menu-btn small{display:none}.currency{right:10px;top:72px}.money{font-size:11px;padding:7px 9px}.center{width:90vw}.ready{font-size:21px;letter-spacing:2px}.subtitle{font-size:10px}.play{width:210px;padding:14px;font-size:18px}#threeDScene{width:270px;height:220px}.bottom{left:10px;right:10px}.panel{right:10px;width:calc(100vw - 20px)}}
+.bootbox{text-align:center;width:min(410px,88vw)}
+.bootlogo{
+  width:210px;max-width:72%;border-radius:12px;
+  filter:drop-shadow(0 0 18px rgba(255,30,50,0.65)) drop-shadow(0 0 38px rgba(255,140,36,0.35));
+}
+.loader{height:4px;background:#171a22;border-radius:20px;margin:22px 0 10px;overflow:hidden;border:1px solid rgba(255,30,50,0.2)}
+.loader i{display:block;height:100%;width:38%;background:linear-gradient(90deg,transparent,var(--red),var(--gold),var(--red));animation:load 1.15s infinite}
+.boottxt{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:3.5px;color:#b8c0ce}
+@keyframes load{to{transform:translateX(280%)}}
+
+.authGate{
+  position:fixed;inset:0;z-index:200;
+  background:radial-gradient(circle at center,#12070c 0%,#030407 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.authGate.hide{display:none}
+.authCard{
+  width:min(430px,92vw);padding:30px;
+  border:1px solid var(--line);border-radius:16px;
+  background:rgba(8,10,16,0.95);
+  box-shadow:0 25px 100px #000,0 0 40px rgba(255,30,50,0.14);
+}
+.authCard img{display:block;width:175px;margin:0 auto 18px;border-radius:10px}
+.authCard h2{font-family:'Orbitron',sans-serif;text-align:center;font-size:15px;letter-spacing:3px;margin-bottom:8px;color:#fff}
+.authCard p{text-align:center;color:#8e97a8;font-size:13px;margin-bottom:20px}
+.authSpin{width:32px;height:32px;border:3px solid #252934;border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MAIN HUD LAYER */
+.main{position:relative;z-index:5;width:100%;height:100vh;pointer-events:none}
+.main button, .main .profile, .main .cam-bar, .main .bottom-dock, .main .mode-pill{pointer-events:auto}
+
+/* TOP BAR */
+.topbar{
+  position:absolute;top:14px;left:20px;right:20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:20;
+}
+.brand-cluster{
+  display:flex;align-items:center;gap:12px;
+  padding:7px 14px 7px 9px;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;backdrop-filter:blur(14px);
+  box-shadow:0 10px 30px rgba(0,0,0,0.65);
+}
+.logo{
+  width:46px;height:46px;object-fit:contain;border-radius:8px;
+  filter:drop-shadow(0 0 12px rgba(255,45,60,0.6));
+}
+.brand-titles{display:flex;flex-direction:column}
+.studio-tag{
+  font-family:'Orbitron',sans-serif;font-size:9px;font-weight:800;
+  letter-spacing:2.5px;color:var(--gold);
+}
+.game-tag{
+  font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;
+  letter-spacing:2px;color:#fff;line-height:1.1;
+}
+.game-tag span{color:var(--red)}
+
+.threat-banner{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 16px;
+  background:linear-gradient(90deg,rgba(140,0,18,0.45),rgba(12,14,22,0.82),rgba(140,0,18,0.45));
+  border:1px solid rgba(255,30,50,0.35);
+  border-radius:999px;backdrop-filter:blur(12px);
+  font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2px;color:#ffccd2;
+}
+.pulse-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 12px var(--red);animation:blink 1.2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
+
+.right-hud{display:flex;align-items:center;gap:10px}
+.topActions{display:flex;gap:7px}
+.iconBtn{
+  border:1px solid var(--line-soft);background:var(--panel);
+  border-radius:10px;padding:9px 12px;
+  font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.2px;
+  backdrop-filter:blur(12px);transition:.2s;
+}
+.iconBtn:hover{border-color:var(--red);background:rgba(255,30,50,0.16);transform:translateY(-2px)}
+
+.profile{
+  display:flex;align-items:center;gap:10px;padding:7px 14px;
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;backdrop-filter:blur(14px);
+  box-shadow:0 8px 30px rgba(0,0,0,0.65);transition:.2s;
+}
+.profile:hover{border-color:var(--red)}
+.avatar{
+  width:40px;height:40px;border-radius:50%;border:2px solid var(--red);
+  display:grid;place-items:center;font-size:18px;
+  background:radial-gradient(circle,#2d0a10,#090a0f);
+  box-shadow:0 0 16px rgba(255,30,50,0.35);
+}
+.username{
+  font-family:'Orbitron',sans-serif;font-size:12px;font-weight:900;
+  letter-spacing:1px;max-width:135px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.status{font-size:10px;color:var(--green);letter-spacing:1.4px;font-weight:700;margin-top:2px}
+
+/* CURRENCY + RANK STRIP */
+.currency{
+  position:absolute;top:78px;right:20px;
+  display:flex;gap:8px;z-index:20;
+}
+.money{
+  padding:7px 13px;background:var(--panel);
+  border:1px solid var(--line-soft);border-radius:10px;
+  backdrop-filter:blur(12px);
+  font-family:'Orbitron',sans-serif;font-weight:800;font-size:12px;
+  display:flex;align-items:center;gap:6px;
+}
+.coin{color:var(--gold)}.gem{color:var(--cyan)}.lvl-tag{color:#ff5e6c}
+
+/* LEFT TACTICAL COMMAND RAIL (ALL OPTIONS) */
+.side-menu{
+  position:absolute;top:50%;left:20px;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:8px;width:196px;z-index:20;
+}
+.rail-label{
+  font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2.5px;
+  color:#8f98a8;padding-left:6px;margin-bottom:2px;
+}
+.menu-btn{
+  width:100%;padding:11px 13px;
+  border:1px solid rgba(255,255,255,0.08);
+  border-left:4px solid var(--red);
+  border-radius:9px;color:#fff;
+  background:linear-gradient(90deg,rgba(12,14,22,0.88),rgba(8,10,16,0.72));
+  text-align:left;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:800;letter-spacing:1.1px;
+  backdrop-filter:blur(12px);transition:.22s;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 6px 20px rgba(0,0,0,0.45);
+}
+.menu-btn:hover,.menu-btn.active{
+  transform:translateX(8px);
+  background:linear-gradient(90deg,rgba(175,0,22,0.72),rgba(24,8,12,0.88));
+  border-color:rgba(255,50,70,0.65);
+  box-shadow:0 0 24px rgba(255,30,50,0.32);
+}
+.menu-btn small{
+  font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;
+  color:#ff9aa3;background:rgba(255,30,50,0.16);
+  padding:1px 7px;border-radius:6px;border:1px solid rgba(255,30,50,0.28);
+}
+
+/* RIGHT TELEMETRY & CAMERA VIEW HUD */
+.right-telemetry{
+  position:absolute;top:126px;right:20px;width:215px;
+  display:flex;flex-direction:column;gap:8px;z-index:15;
+}
+.tele-box{
+  padding:11px 13px;background:var(--panel);
+  border:1px solid var(--line-soft);border-right:3px solid var(--red);
+  border-radius:10px;backdrop-filter:blur(12px);
+}
+.tele-title{
+  font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;color:#8e97a8;margin-bottom:5px;
+}
+.tele-val{
+  font-family:'Orbitron',sans-serif;font-size:13px;font-weight:800;color:#fff;
+}
+.tele-sub{font-size:11px;color:var(--green);margin-top:2px;font-weight:600}
+.cam-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
+.cam-btn{
+  padding:6px 4px;border:1px solid var(--line-soft);background:rgba(255,255,255,0.04);
+  border-radius:6px;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;letter-spacing:1px;
+  transition:.2s;
+}
+.cam-btn.active,.cam-btn:hover{background:rgba(255,30,50,0.28);border-color:var(--red);color:#fff}
+
+/* CENTER STAGE CALLOUT & LAUNCH CONTROL */
+.center-hud{
+  position:absolute;left:50%;bottom:54px;transform:translateX(-50%);
+  text-align:center;width:min(540px,92vw);z-index:20;
+  display:flex;flex-direction:column;align-items:center;
+}
+.drag-hint{
+  font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2.5px;
+  color:rgba(255,255,255,0.58);margin-bottom:8px;
+  padding:4px 12px;border-radius:999px;background:rgba(0,0,0,0.45);
+  border:1px solid rgba(255,255,255,0.08);
+}
+.ready{
+  font-family:'Orbitron',sans-serif;font-size:clamp(22px,3.2vw,32px);font-weight:900;
+  letter-spacing:4px;text-shadow:0 0 14px rgba(255,30,50,0.85),0 0 34px rgba(140,0,15,0.8);
+}
+.subtitle{
+  margin-top:4px;color:#b8c1d1;letter-spacing:2px;font-size:12px;font-weight:700;
+}
+
+.mode-selector{
+  display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center;
+}
+.mode-pill{
+  padding:7px 14px;border-radius:8px;
+  border:1px solid rgba(255,255,255,0.14);
+  background:rgba(8,10,16,0.82);backdrop-filter:blur(10px);
+  font-family:'Orbitron',sans-serif;font-size:10px;font-weight:800;letter-spacing:1.5px;
+  color:#b6becd;transition:.2s;
+}
+.mode-pill.active,.mode-pill:hover{
+  border-color:var(--red);color:#fff;
+  background:linear-gradient(90deg,rgba(180,0,20,0.6),rgba(30,8,12,0.9));
+  box-shadow:0 0 18px rgba(255,30,50,0.3);
+}
+
+.play{
+  margin-top:13px;width:290px;max-width:86vw;padding:16px 20px;
+  border:1px solid #ff7b88;border-radius:11px;
+  background:linear-gradient(90deg,#6e000c,#ff1e32,#6e000c);
+  color:#fff;font-family:'Orbitron',sans-serif;font-size:19px;font-weight:900;letter-spacing:3px;
+  box-shadow:0 0 22px rgba(255,30,50,0.7),0 0 50px rgba(255,30,50,0.35);
+  animation:pulse 2s infinite;transition:.25s;
+}
+.play:hover{transform:scale(1.04);box-shadow:0 0 32px rgba(255,30,50,0.95),0 0 70px rgba(255,30,50,0.5)}
+.play:disabled{cursor:wait;opacity:.7;animation:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 18px rgba(255,30,50,0.65)}50%{box-shadow:0 0 36px rgba(255,30,50,0.95),0 0 65px rgba(255,30,50,0.4)}}
+
+/* BOTTOM STATUS BAR */
+.bottom{
+  position:absolute;bottom:12px;left:20px;right:20px;
+  display:flex;justify-content:space-between;align-items:center;
+  color:#8c95a6;font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:1.4px;z-index:15;
+}
+.serverDot{color:var(--green)}
+
+/* SLIDE-OVER TACTICAL DRAWER PANELS */
+.panel{
+  position:fixed;z-index:60;right:20px;top:84px;
+  width:min(410px,calc(100vw - 32px));max-height:calc(100vh - 110px);
+  overflow:auto;background:var(--panel-solid);
+  border:1px solid rgba(255,30,50,0.32);border-radius:16px;
+  backdrop-filter:blur(22px);
+  box-shadow:0 24px 80px rgba(0,0,0,0.9),0 0 35px rgba(255,30,50,0.14);
+  transform:translateX(125%);transition:transform .3s cubic-bezier(.2,.8,.2,1);
+}
+.panel.open{transform:translateX(0)}
+.panelHead{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 18px;border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(255,30,50,0.12),transparent);
+}
+.panelHead h2{font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:2px}
+.close{border:1px solid var(--line-soft);background:rgba(255,255,255,0.06);border-radius:8px;padding:5px 10px}
+.close:hover{border-color:var(--red);background:rgba(255,30,50,0.2)}
+.panelBody{padding:16px}
+.card{
+  background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.09);
+  border-radius:12px;padding:14px;margin-bottom:11px;
+}
+.card h3{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1.2px;margin-bottom:6px;color:#fff}
+.muted{color:#9aa3b2;font-size:13px;line-height:1.5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.badge{
+  padding:4px 8px;border-radius:6px;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;
+  background:rgba(62,255,139,0.12);color:var(--green);border:1px solid rgba(62,255,139,0.3);
+}
+.badge.red{background:rgba(255,30,50,0.16);color:#ff7a87;border-color:rgba(255,30,50,0.38)}
+.action{
+  border:1px solid var(--red);background:linear-gradient(180deg,rgba(180,0,22,0.85),rgba(105,0,12,0.9));
+  border-radius:8px;padding:8px 13px;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;
+  transition:.2s;
+}
+.action:hover{background:var(--red);box-shadow:0 0 18px rgba(255,30,50,0.45)}
+.action.equipped{background:rgba(62,255,139,0.16);border-color:var(--green);color:var(--green)}
+.switch{width:44px;height:23px;border-radius:20px;background:#262a34;position:relative;cursor:pointer;transition:.2s}
+.switch i{position:absolute;width:17px;height:17px;left:3px;top:3px;border-radius:50%;background:#9aa3b2;transition:.2s}
+.switch.on{background:#8a0010}.switch.on i{left:24px;background:#fff}
+
+/* MODALS */
+.modal{
+  position:fixed;inset:0;z-index:90;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal.show{display:flex}
+.modalBox{
+  width:min(470px,95vw);background:var(--panel-solid);
+  border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 25px 100px #000,0 0 40px rgba(255,30,50,0.18);overflow:hidden;
+}
+.modalHead{
+  padding:16px 18px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(90deg,rgba(255,30,50,0.14),transparent);
+}
+.modalHead h2{font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:2px}
+.modalContent{padding:18px;max-height:78vh;overflow:auto}
+.notice{
+  padding:11px 13px;border:1px solid rgba(255,30,50,0.3);
+  background:rgba(255,30,50,0.08);border-radius:10px;
+  color:#cbd2df;font-size:12px;line-height:1.5;margin-bottom:12px;
+}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{
+  flex:1;border:1px solid var(--line-soft);background:rgba(255,255,255,0.05);
+  border-radius:8px;padding:9px;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;
+}
+.tab.selected{background:rgba(175,0,22,0.75);border-color:var(--red)}
+.listItem{display:flex;align-items:center;gap:11px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.miniAvatar{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--red);
+  background:#12151f;display:grid;place-items:center;font-size:16px;
+}
+.grow{flex:1}
+.listItem strong{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px}
+.listItem small{display:block;color:#8e97a8;font-size:12px;margin-top:2px}
+.progress{height:7px;background:#1c202b;border-radius:20px;overflow:hidden;margin-top:7px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#8a0010,var(--red),var(--amber));width:68%}
+.newsTag{font-family:'Orbitron',sans-serif;font-size:9px;color:#ff6b79;letter-spacing:1.5px;font-weight:800}
+.bigNum{font-family:'Orbitron',sans-serif;font-size:24px;font-weight:900;color:var(--gold)}
+.statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:11px}
+.stat{padding:11px;border:1px solid var(--line-soft);border-radius:10px;background:rgba(255,255,255,0.035)}
+.stat b{display:block;font-family:'Orbitron',sans-serif;font-size:17px;color:#fff}
+.stat span{font-family:'Orbitron',sans-serif;font-size:9px;color:#8e97a8;letter-spacing:1px}
+
+/* TOAST */
+.toast{
+  position:fixed;left:50%;top:84px;transform:translate(-50%,-20px);opacity:0;z-index:150;
+  padding:10px 18px;border:1px solid rgba(255,30,50,0.45);border-radius:10px;
+  background:rgba(10,12,18,0.95);backdrop-filter:blur(12px);
+  font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;color:#fff;
+  transition:.25s;box-shadow:0 12px 40px rgba(0,0,0,0.85);pointer-events:none;
+}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+/* RESPONSIVE MOBILE & TABLET */
+@media(max-width:960px){
+  .threat-banner,.right-telemetry{display:none}
+}
+@media(max-width:760px){
+  .topbar{top:10px;left:10px;right:10px}
+  .logo{width:36px;height:36px}
+  .studio-tag{font-size:7px}
+  .game-tag{font-size:13px}
+  .topActions{display:none}
+  .profile{padding:6px 10px}
+  .username{max-width:92px;font-size:11px}
+  .currency{right:10px;top:68px;gap:5px}
+  .money{font-size:10px;padding:6px 9px}
+  .side-menu{
+    top:auto;bottom:148px;left:10px;right:10px;transform:none;
+    width:auto;flex-direction:row;overflow-x:auto;padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  .side-menu::-webkit-scrollbar{display:none}
+  .rail-label{display:none}
+  .menu-btn{
+    min-width:128px;flex-shrink:0;padding:9px 10px;font-size:10px;
+    border-left:3px solid var(--red);
+  }
+  .menu-btn:hover,.menu-btn.active{transform:translateY(-3px)}
+  .center-hud{bottom:36px}
+  .drag-hint{display:none}
+  .ready{font-size:19px;letter-spacing:2px}
+  .subtitle{font-size:10px}
+  .mode-pill{padding:6px 10px;font-size:9px}
+  .play{width:230px;padding:13px;font-size:16px}
+  .bottom{left:10px;right:10px;font-size:8px}
+  .panel{right:10px;top:68px;width:calc(100vw - 20px)}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -42,42 +431,252 @@ button{font:inherit;color:inherit}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-<div id="boot"><div class="bootbox"><img class="bootlogo" src="logo.png"><div class="loader"><i></i></div><div class="boottxt">SECURE WARZONE SESSION</div></div></div>
-<div id="authGate" class="authGate"><div class="authCard"><img src="logo.png"><h2>VERIFYING PLAYER</h2><p>Verifying active squad session...</p><div class="authSpin"></div></div></div>
-<div class="overlay"></div><div class="scanlines"></div>
-<div class="particle p1"></div><div class="particle p2"></div><div class="particle p3"></div><div class="particle p4"></div><div class="particle p5"></div><div class="particle p6"></div><div class="particle p7"></div><div class="particle p8"></div>
+
+<!-- FULLSCREEN 3D WARZONE BUNKER SCENE -->
+<canvas id="worldCanvas"></canvas>
+<div class="bg-vignette"></div>
+<div class="hazard-frame"></div>
+<div class="scanlines"></div>
+
+<!-- BOOT & AUTH GATE -->
+<div id="boot"><div class="bootbox"><img class="bootlogo" src="logo2.png" onerror="this.src='logo.png'"><div class="loader"><i></i></div><div class="boottxt">KRONOS REALMS // INITIALIZING 3D WARZONE</div></div></div>
+<div id="authGate" class="authGate"><div class="authCard"><img src="logo2.png" onerror="this.src='logo.png'"><h2>VERIFYING OPERATIVE</h2><p>Connecting to Kronos Realms Command Grid...</p><div class="authSpin"></div></div></div>
+
+<!-- MAIN HUD -->
 <div class="main" id="lobbyApp" style="visibility:hidden">
-<header class="topbar"><img class="logo" src="logo.png" alt="ZERO HOUR"><div class="topActions"><button class="iconBtn" onclick="openModal('newsModal')">◈ NEWS</button><button class="iconBtn" onclick="openPanel('profilePanel')">PROFILE</button></div><div class="profile" onclick="openPanel('profilePanel')"><div class="avatar">👤</div><div><div class="username" id="playerName">RISHI</div><div class="status">● ONLINE</div></div></div></header>
-<div class="currency"><div class="money"><span class="coin">🪙</span> <span id="coinValue">1000</span></div><div class="money"><span class="gem">💎</span> <span id="gemValue">10</span></div></div>
-<nav class="side-menu">
-<button class="menu-btn" onclick="openPanel('shopPanel')">🛒 SHOP <small>›</small></button>
-<button class="menu-btn" onclick="openModal('friendsModal')">👥 FRIENDS <small>6</small></button>
-<button class="menu-btn" onclick="openPanel('missionsPanel')">🎯 MISSIONS <small>3</small></button>
-<button class="menu-btn" onclick="openPanel('inventoryPanel')">🎒 INVENTORY <small>›</small></button>
-<button class="menu-btn" onclick="openPanel('seasonPanel')">🏆 SEASON 01 <small>68%</small></button>
-<button class="menu-btn" onclick="openPanel('settingsPanel')">⚙ SETTINGS <small>›</small></button>
-</nav>
-<main class="center"><div id="threeDScene"></div><div class="ready">READY FOR BATTLE</div><div class="subtitle">SEASON 01 • ONLINE WARZONE • SECURE SESSION</div><button class="play" id="playBtn" onclick="startGame()">⚔ PLAY NOW</button></main>
-<footer class="bottom"><div>ZERO HOUR • BUILD 01.00</div><div><span class="serverDot">● SERVER ONLINE</span> &nbsp;•&nbsp; ASIA</div></footer>
+
+  <header class="topbar">
+    <div class="brand-cluster">
+      <img class="logo" src="logo2.png" onerror="this.src='logo.png'" alt="KRONOS REALMS">
+      <div class="brand-titles">
+        <span class="studio-tag">KRONOS REALMS</span>
+        <span class="game-tag">ZERO <span>HOUR</span></span>
+      </div>
+    </div>
+
+    <div class="threat-banner">
+      <span class="pulse-dot"></span>
+      <span>SECTOR OMEGA // THREAT LEVEL: CRITICAL</span>
+    </div>
+
+    <div class="right-hud">
+      <div class="topActions">
+        <button class="iconBtn" onclick="openModal('newsModal')">◈ INTEL</button>
+        <button class="iconBtn" onclick="openPanel('profilePanel')">DOSSIER</button>
+      </div>
+      <div class="profile" onclick="openPanel('profilePanel')">
+        <div class="avatar">🎖️</div>
+        <div>
+          <div class="username" id="playerName">RISHI</div>
+          <div class="status">● COMBAT READY</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="currency">
+    <div class="money"><span class="lvl-tag">LVL</span> <span id="lvlValue">01</span></div>
+    <div class="money"><span class="coin">🪙</span> <span id="coinValue">1000</span></div>
+    <div class="money"><span class="gem">💎</span> <span id="gemValue">10</span></div>
+  </div>
+
+  <!-- ALL LOBBY OPTIONS ON LEFT COMMAND RAIL -->
+  <nav class="side-menu">
+    <div class="rail-label">// COMMAND DECK</div>
+    <button class="menu-btn" onclick="openPanel('armoryPanel')">🔫 ARMORY <small id="activeWeaponBadge">MK-IV</small></button>
+    <button class="menu-btn" onclick="openPanel('shopPanel')">🛒 BLACK MARKET <small>NEW</small></button>
+    <button class="menu-btn" onclick="openModal('friendsModal')">👥 SQUAD <small>3/4</small></button>
+    <button class="menu-btn" onclick="openPanel('missionsPanel')">🎯 CONTRACTS <small>3</small></button>
+    <button class="menu-btn" onclick="openPanel('inventoryPanel')">🎒 LOADOUT <small>›</small></button>
+    <button class="menu-btn" onclick="openPanel('seasonPanel')">🏆 WAR PASS <small>68%</small></button>
+    <button class="menu-btn" onclick="openPanel('settingsPanel')">⚙ SYSTEM <small>›</small></button>
+  </nav>
+
+  <!-- RIGHT 3D CAMERA & REACTOR TELEMETRY -->
+  <aside class="right-telemetry">
+    <div class="tele-box">
+      <div class="tele-title">3D HOLODECK CAMERA</div>
+      <div class="cam-bar">
+        <button class="cam-btn active" id="camDefault" onclick="setCameraPreset('default',this)">ORBIT</button>
+        <button class="cam-btn" id="camClose" onclick="setCameraPreset('close',this)">CORE</button>
+        <button class="cam-btn" id="camWide" onclick="setCameraPreset('wide',this)">BUNKER</button>
+      </div>
+    </div>
+    <div class="tele-box">
+      <div class="tele-title">ACTIVE WEAPON SYSTEM</div>
+      <div class="tele-val" id="hudWeaponName">VANGUARD MK-IV</div>
+      <div class="tele-sub" id="hudWeaponStats">DMG 84 • FIRE RATE 92%</div>
+    </div>
+    <div class="tele-box">
+      <div class="tele-title">CONTAINMENT CORE</div>
+      <div class="tele-val" style="color:#ff4b5c">98.4% UNSTABLE</div>
+      <div class="tele-sub">DRAG SCREEN TO ROTATE 3D</div>
+    </div>
+  </aside>
+
+  <!-- CENTER LAUNCH & DEPLOYMENT -->
+  <main class="center-hud">
+    <div class="drag-hint">⟲ DRAG ANYWHERE TO INSPECT 3D WARZONE BUNKER</div>
+    <div class="ready">READY FOR DEPLOYMENT</div>
+    <div class="subtitle">SEASON 01 • STRIKE FAST. SURVIVE TOGETHER.</div>
+    <div class="mode-selector">
+      <button class="mode-pill active" onclick="selectMode('CAMPAIGN OPS',this)">⚡ CAMPAIGN OPS</button>
+      <button class="mode-pill" onclick="selectMode('SURVIVAL HORDE',this)">☠ SURVIVAL HORDE</button>
+      <button class="mode-pill" onclick="selectMode('SQUAD RAID',this)">🔥 SQUAD RAID</button>
+    </div>
+    <button class="play" id="playBtn" onclick="startGame()">⚔ DEPLOY NOW</button>
+  </main>
+
+  <footer class="bottom">
+    <div>KRONOS REALMS • ZERO HOUR BUILD 02.3D</div>
+    <div><span class="serverDot">● ASIA-01 TACTICAL GRID ONLINE</span> &nbsp;•&nbsp; <span id="selectedModeText">CAMPAIGN OPS</span></div>
+  </footer>
 </div>
-<!-- PROFILE -->
-<section class="panel" id="profilePanel"><div class="panelHead"><h2>PLAYER PROFILE</h2><button class="close" onclick="closePanels()">✕</button></div><div class="panelBody"><div class="card"><div class="row"><div><div class="muted">CALLSIGN</div><strong id="profileName">RISHI</strong></div><span class="badge">ONLINE</span></div><div class="muted" id="profileEmail">player account</div></div><div class="statGrid"><div class="stat"><b>01</b><span>LEVEL</span></div><div class="stat"><b>68%</b><span>SEASON XP</span></div><div class="stat"><b>0</b><span>VICTORIES</span></div><div class="stat"><b>0</b><span>ELIMINATIONS</span></div></div><div class="card"><h3>ACCOUNT SESSION</h3><div class="muted">Your login session is protected by Firebase Authentication.</div><button class="action" style="margin-top:10px" onclick="logout()">LOG OUT</button></div></div></section>
-<!-- SHOP -->
-<section class="panel" id="shopPanel"><div class="panelHead"><h2>WARZONE SHOP</h2><button class="close" onclick="closePanels()">✕</button></div><div class="panelBody"><div class="notice">Virtual shop only. Items use in-game currency. No real-money withdrawal or gambling system is included.</div><div class="card"><div class="row"><div><h3>RAVEN WEAPON SKIN</h3><div class="muted">Cosmetic • Season 01</div></div><button class="action" onclick="buyItem('Raven Skin',250)">🪙 250</button></div></div><div class="card"><div class="row"><div><h3>RED ARMOR PACK</h3><div class="muted">Cosmetic armor style</div></div><button class="action" onclick="buyItem('Red Armor',400)">🪙 400</button></div></div><div class="card"><div class="row"><div><h3>SUPPLY CRATE</h3><div class="muted">Random virtual cosmetic item</div></div><button class="action" onclick="buyItem('Supply Crate',150)">🪙 150</button></div></div></div></section>
-<!-- MISSIONS -->
-<section class="panel" id="missionsPanel"><div class="panelHead"><h2>MISSIONS</h2><button class="close" onclick="closePanels()">✕</button></div><div class="panelBody"><div class="card"><div class="row"><h3>FIRST DROP</h3><span class="badge">ACTIVE</span></div><div class="muted">Play 1 match</div><div class="progress"><i style="width:0%"></i></div><div class="muted" style="margin-top:6px">Reward: 🪙 100</div></div><div class="card"><div class="row"><h3>SHARP SHOOTER</h3><span class="badge">ACTIVE</span></div><div class="muted">Land 10 hits</div><div class="progress"><i style="width:0%"></i></div><div class="muted" style="margin-top:6px">Reward: 🪙 150</div></div><div class="card"><div class="row"><h3>WEEKLY RUN</h3><span class="badge">LOCKED</span></div><div class="muted">Win 3 matches</div></div></div></section>
-<!-- INVENTORY -->
-<section class="panel" id="inventoryPanel"><div class="panelHead"><h2>INVENTORY</h2><button class="close" onclick="closePanels()">✕</button></div><div class="panelBody"><div class="card"><h3>EQUIPPED LOADOUT</h3><div class="listItem"><div class="miniAvatar">🔫</div><div class="grow"><strong>STANDARD RIFLE</strong><small>Primary weapon</small></div><span class="badge">EQUIPPED</span></div><div class="listItem"><div class="miniAvatar">🛡️</div><div class="grow"><strong>TACTICAL SHIELD</strong><small>Defense skill</small></div><span class="badge">READY</span></div></div><div class="card"><h3>COSMETICS</h3><div class="listItem"><div class="miniAvatar">🎨</div><div class="grow"><strong>DEFAULT WARZONE</strong><small>Character style</small></div></div></div></div></section>
-<!-- SEASON -->
-<section class="panel" id="seasonPanel"><div class="panelHead"><h2>SEASON 01</h2><button class="close" onclick="closePanels()">✕</button></div><div class="panelBody"><div class="card"><div class="row"><div><div class="muted">SEASON LEVEL</div><div class="bigNum">01</div></div><span class="badge">ACTIVE</span></div><div class="muted">Season progress</div><div class="progress" style="margin-top:8px"><i style="width:68%"></i></div><div class="muted" style="margin-top:8px">680 / 1000 XP</div></div><div class="card"><h3>UPCOMING REWARDS</h3><div class="listItem"><div class="miniAvatar">🎁</div><div class="grow"><strong>LEVEL 02</strong><small>Virtual coin reward</small></div></div><div class="listItem"><div class="miniAvatar">🏷️</div><div class="grow"><strong>LEVEL 03</strong><small>Profile badge</small></div></div></div></div></section>
-<!-- SETTINGS -->
-<section class="panel" id="settingsPanel"><div class="panelHead"><h2>SETTINGS</h2><button class="close" onclick="closePanels()">✕</button></div><div class="panelBody"><div class="card"><h3>GAMEPLAY</h3><div class="row"><span class="muted">Hit effects</span><div class="switch on" id="hitSwitch" onclick="toggleSwitch(this)"><i></i></div></div><div class="row"><span class="muted">Screen shake</span><div class="switch on" onclick="toggleSwitch(this)"><i></i></div></div><div class="row"><span class="muted">Auto quality</span><div class="switch on" onclick="toggleSwitch(this)"><i></i></div></div></div><div class="card"><h3>AUDIO</h3><div class="row"><span class="muted">UI sounds</span><div class="switch on" onclick="toggleSwitch(this)"><i></i></div></div><div class="row"><span class="muted">Music</span><div class="switch on" onclick="toggleSwitch(this)"><i></i></div></div></div><div class="card"><h3>SESSION</h3><div class="muted">Account: <span id="settingsEmail">—</span></div><button class="action" style="margin-top:10px" onclick="logout()">LOG OUT</button></div></div></section>
-<!-- FRIENDS -->
-<div class="modal" id="friendsModal"><div class="modalBox"><div class="modalHead"><h2>FRIENDS</h2><button class="close" onclick="closeModal('friendsModal')">✕</button></div><div class="modalContent"><div class="tabs"><button class="tab selected">ONLINE 3</button><button class="tab">ALL 6</button></div><div class="listItem"><div class="miniAvatar">🟢</div><div class="grow"><strong>Player45</strong><small>In Lobby</small></div><button class="action" onclick="toast('Invite sent')">INVITE</button></div><div class="listItem"><div class="miniAvatar">🔵</div><div class="grow"><strong>SniperX</strong><small>In Match</small></div><span class="badge">PLAYING</span></div><div class="listItem"><div class="miniAvatar">🟢</div><div class="grow"><strong>Ghost</strong><small>Online</small></div><button class="action" onclick="toast('Invite sent')">INVITE</button></div><div class="notice" style="margin-top:12px">Friends are currently represented as lobby data. Full real-time multiplayer/friend synchronization will be connected through the multiplayer backend later.</div></div></div></div>
-<!-- NEWS -->
-<div class="modal" id="newsModal"><div class="modalBox"><div class="modalHead"><h2>WARZONE NEWS</h2><button class="close" onclick="closeModal('newsModal')">✕</button></div><div class="modalContent"><div class="card"><div class="newsTag">SEASON 01</div><h3 style="margin:5px 0">THE WARZONE OPENS</h3><div class="muted">The official ZERO HOUR lobby is now online. More weapons, missions, maps and multiplayer systems are planned for future builds.</div></div><div class="card"><div class="newsTag">SYSTEM</div><h3 style="margin:5px 0">ACCOUNT SECURITY</h3><div class="muted">Player sessions are protected through Firebase Authentication.</div></div></div></div></div>
+
+<!-- DOSSIER / PROFILE PANEL -->
+<section class="panel" id="profilePanel">
+  <div class="panelHead"><h2>OPERATIVE DOSSIER</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panelBody">
+    <div class="card">
+      <div class="row"><div><div class="muted">CALLSIGN</div><strong id="profileName" style="font-family:Orbitron;font-size:15px">RISHI</strong></div><span class="badge">ACTIVE</span></div>
+      <div class="muted" id="profileEmail">player account</div>
+    </div>
+    <div class="statGrid">
+      <div class="stat"><b id="statLevel">01</b><span>CLEARANCE LVL</span></div>
+      <div class="stat"><b>68%</b><span>WAR PASS XP</span></div>
+      <div class="stat"><b>0</b><span>MISSIONS WON</span></div>
+      <div class="stat"><b>0</b><span>HOSTILES DOWN</span></div>
+    </div>
+    <div class="card">
+      <h3>KRONOS SECURITY LINK</h3>
+      <div class="muted">Session verified via Firebase Auth & synced with Kronos Realms cloud profile.</div>
+      <button class="action" style="margin-top:12px" onclick="logout()">ABORT SESSION (LOG OUT)</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3D ARMORY PANEL -->
+<section class="panel" id="armoryPanel">
+  <div class="panelHead"><h2>3D WEAPON ARMORY</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panelBody">
+    <div class="notice">Equip a weapon to live-update the 3D Tactical Core aura and your deployment loadout.</div>
+    <div class="card">
+      <div class="row"><div><h3>VANGUARD MK-IV RIFLE</h3><div class="muted">Balanced Assault • Crimson Core</div></div><button class="action equipped" id="eq-mk4" onclick="equipWeapon('VANGUARD MK-IV','MK-IV','DMG 84 • FIRE RATE 92%',0xff1e32,'eq-mk4')">EQUIPPED</button></div>
+    </div>
+    <div class="card">
+      <div class="row"><div><h3>HELLFIRE PLASMA LMG</h3><div class="muted">Heavy Suppression • Solar Ember</div></div><button class="action" id="eq-lmg" onclick="equipWeapon('HELLFIRE LMG','LMG','DMG 96 • OVERHEAT 78%',0xff8c24,'eq-lmg')">EQUIP</button></div>
+    </div>
+    <div class="card">
+      <div class="row"><div><h3>SPECTRE RAIL SNIPER</h3><div class="muted">Armor Piercing • Arc Ion</div></div><button class="action" id="eq-rail" onclick="equipWeapon('SPECTRE RAILGUN','RAIL','DMG 100 • PRECISION 99%',0x29e3ff,'eq-rail')">EQUIP</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- BLACK MARKET SHOP -->
+<section class="panel" id="shopPanel">
+  <div class="panelHead"><h2>BLACK MARKET</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panelBody">
+    <div class="notice">In-game virtual supply depot. Uses earned Warzone Coins only.</div>
+    <div class="card"><div class="row"><div><h3>CRIMSON REAPER SKIN</h3><div class="muted">Exosuit Tactical Camo</div></div><button class="action" onclick="buyItem('Crimson Reaper Skin',250)">🪙 250</button></div></div>
+    <div class="card"><div class="row"><div><h3>TITANIUM EXO-ARMOR</h3><div class="muted">+25% Blast Shielding</div></div><button class="action" onclick="buyItem('Titanium Exo-Armor',400)">🪙 400</button></div></div>
+    <div class="card"><div class="row"><div><h3>OMEGA SUPPLY CRATE</h3><div class="muted">Classified Weapon Blueprint</div></div><button class="action" onclick="buyItem('Omega Supply Crate',150)">🪙 150</button></div></div>
+  </div>
+</section>
+
+<!-- MISSIONS / CONTRACTS -->
+<section class="panel" id="missionsPanel">
+  <div class="panelHead"><h2>ACTIVE CONTRACTS</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panelBody">
+    <div class="card"><div class="row"><h3>FIRST DROP</h3><span class="badge">ACTIVE</span></div><div class="muted">Deploy into Zero Hour Sector 01</div><div class="progress"><i style="width:20%"></i></div><div class="muted" style="margin-top:6px">Bounty: 🪙 100</div></div>
+    <div class="card"><div class="row"><h3>IRON SYNDICATE PURGE</h3><span class="badge">ACTIVE</span></div><div class="muted">Eliminate 15 Syndicate Troopers</div><div class="progress"><i style="width:45%"></i></div><div class="muted" style="margin-top:6px">Bounty: 🪙 200</div></div>
+    <div class="card"><div class="row"><h3>CORE EXTRACTION</h3><span class="badge red">HIGH RISK</span></div><div class="muted">Survive 3 waves without armor break</div><div class="progress"><i style="width:0%"></i></div><div class="muted" style="margin-top:6px">Bounty: 💎 5</div></div>
+  </div>
+</section>
+
+<!-- INVENTORY / LOADOUT -->
+<section class="panel" id="inventoryPanel">
+  <div class="panelHead"><h2>TACTICAL LOADOUT</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panelBody">
+    <div class="card">
+      <h3>PRIMARY & GEAR</h3>
+      <div class="listItem"><div class="miniAvatar">🔫</div><div class="grow"><strong id="invWeaponTitle">VANGUARD MK-IV</strong><small>Primary Combat Weapon</small></div><span class="badge">READY</span></div>
+      <div class="listItem"><div class="miniAvatar">🛡️</div><div class="grow"><strong>AEGIS KINETIC SHIELD</strong><small>Tactical Defense Module</small></div><span class="badge">READY</span></div>
+      <div class="listItem"><div class="miniAvatar">💣</div><div class="grow"><strong>THERMITE BREACH CHARGE</strong><small>Heavy Ordnance x2</small></div><span class="badge">READY</span></div>
+    </div>
+    <div class="card" id="purchasedCard">
+      <h3>ACQUIRED ITEMS</h3>
+      <div id="purchasedList" class="muted">Standard Kronos Issue Gear equipped.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SEASON / WAR PASS -->
+<section class="panel" id="seasonPanel">
+  <div class="panelHead"><h2>SEASON 01: BLACKOUT</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panelBody">
+    <div class="card">
+      <div class="row"><div><div class="muted">WAR PASS TIER</div><div class="bigNum">TIER 01</div></div><span class="badge">ACTIVE</span></div>
+      <div class="muted">680 / 1000 XP to Tier 02</div>
+      <div class="progress"><i style="width:68%"></i></div>
+    </div>
+    <div class="card">
+      <h3>TIER UNLOCKS</h3>
+      <div class="listItem"><div class="miniAvatar">🪙</div><div class="grow"><strong>TIER 02</strong><small>+500 Warzone Coins</small></div></div>
+      <div class="listItem"><div class="miniAvatar">🔥</div><div class="grow"><strong>TIER 03</strong><small>Kronos Ember Weapon Trail</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS / SYSTEM -->
+<section class="panel" id="settingsPanel">
+  <div class="panelHead"><h2>SYSTEM CONTROLS</h2><button class="close" onclick="closePanels()">✕</button></div>
+  <div class="panelBody">
+    <div class="card">
+      <h3>3D ENGINE & GRAPHICS</h3>
+      <div class="row"><span class="muted">3D Reactor Particles</span><div class="switch on" id="partSwitch" onclick="toggleParticles(this)"><i></i></div></div>
+      <div class="row"><span class="muted">Auto Camera Orbit</span><div class="switch on" id="orbitSwitch" onclick="toggleOrbit(this)"><i></i></div></div>
+      <div class="row"><span class="muted">Hit Shake & FX</span><div class="switch on" onclick="toggleSwitch(this)"><i></i></div></div>
+    </div>
+    <div class="card">
+      <h3>AUDIO</h3>
+      <div class="row"><span class="muted">Tactical UI Clicks</span><div class="switch on" id="soundSwitch" onclick="toggleSwitch(this)"><i></i></div></div>
+    </div>
+    <div class="card">
+      <h3>OPERATIVE SESSION</h3>
+      <div class="muted">Signed in as: <span id="settingsEmail">—</span></div>
+      <button class="action" style="margin-top:10px" onclick="logout()">LOG OUT</button>
+    </div>
+  </div>
+</section>
+
+<!-- SQUAD / FRIENDS MODAL -->
+<div class="modal" id="friendsModal">
+  <div class="modalBox">
+    <div class="modalHead"><h2>4-PLAYER STRIKE SQUAD</h2><button class="close" onclick="closeModal('friendsModal')">✕</button></div>
+    <div class="modalContent">
+      <div class="tabs"><button class="tab selected">ONLINE 3</button><button class="tab">ALL ROSTER 6</button></div>
+      <div class="listItem"><div class="miniAvatar">🟢</div><div class="grow"><strong>REAPER_07</strong><small>Ready in Bunker</small></div><button class="action" onclick="toast('Squad invite transmitted to REAPER_07')">INVITE</button></div>
+      <div class="listItem"><div class="miniAvatar">🔴</div><div class="grow"><strong>SNIPER_X</strong><small>In Zero Hour Zone</small></div><span class="badge red">IN COMBAT</span></div>
+      <div class="listItem"><div class="miniAvatar">🟢</div><div class="grow"><strong>GHOST_V2</strong><small>Online • Armory</small></div><button class="action" onclick="toast('Squad invite transmitted to GHOST_V2')">INVITE</button></div>
+      <div class="notice" style="margin-top:12px">4-Operative Co-Op Squad slots ready for upcoming multiplayer room sync.</div>
+    </div>
+  </div>
+</div>
+
+<!-- INTEL / NEWS MODAL -->
+<div class="modal" id="newsModal">
+  <div class="modalBox">
+    <div class="modalHead"><h2>KRONOS COMMAND INTEL</h2><button class="close" onclick="closeModal('newsModal')">✕</button></div>
+    <div class="modalContent">
+      <div class="card"><div class="newsTag">NEW BUILD 02.3D</div><h3 style="margin:5px 0">3D TACTICAL BUNKER ONLINE</h3><div class="muted">Full-screen interactive 3D Containment Core, live weapon aura switching, and camera presets are now active in the Command Hub.</div></div>
+      <div class="card"><div class="newsTag">MISSION BRIEFING</div><h3 style="margin:5px 0">IRON SYNDICATE ALERT</h3><div class="muted">Hostile perimeter activity detected across Sector Omega. Select your deployment mode and click DEPLOY NOW.</div></div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <audio id="clickSound" src="https://www.soundjay.com/buttons/button-16.mp3"></audio>
+
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyDoylxrItsbGd4M524KNpDO09BnXdZbsdU",
@@ -89,44 +688,453 @@ const firebaseConfig = {
   measurementId: "G-HDH4HN6E57"
 };
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-let db=null;try{db=firebase.firestore()}catch(e){}
-let currentUser=null,coins=1000,gems=10;
-const $=id=>document.getElementById(id);
-function playSound(){const s=$('clickSound');if(s){s.currentTime=0;s.play().catch(()=>{})}}
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove('show'),2200)}
-function openPanel(id){playSound();document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));$(id).classList.add('open')}
-function closePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'))}
-function openModal(id){playSound();$(id).classList.add('show')}
-function closeModal(id){$(id).classList.remove('show')}
-function toggleSwitch(el){el.classList.toggle('on');playSound();toast(el.classList.contains('on')?'Setting enabled':'Setting disabled')}
-function displayUser(user){currentUser=user;let name=user.displayName||((user.email||'RISHI').split('@')[0]);name=name.slice(0,18);$('playerName').textContent=name.toUpperCase();$('profileName').textContent=name.toUpperCase();$('profileEmail').textContent=user.email||(user.isAnonymous?'Guest account':'Google account');$('settingsEmail').textContent=user.email||(user.isAnonymous?'Guest account':'Google account')}
-function loadLocalData(){try{coins=Number(localStorage.getItem('rmCoins')||1000);gems=Number(localStorage.getItem('rmGems')||10)}catch(e){}$('coinValue').textContent=coins;$('gemValue').textContent=gems}
-function saveLocalData(){try{localStorage.setItem('rmCoins',coins);localStorage.setItem('rmGems',gems)}catch(e){}}
-function buyItem(name,cost){playSound();if(coins<cost){toast('Not enough virtual coins');return}coins-=cost;saveLocalData();$('coinValue').textContent=coins;toast(name+' added to inventory • 🪙 -'+cost)}
-function logout(){playSound();auth.signOut().then(()=>window.location.replace('index.html')).catch(()=>window.location.replace('index.html'))}
-function startGame(){if(!currentUser){window.location.replace('index.html');return}playSound();const b=$('playBtn');b.textContent='⏳ ENTERING WARZONE...';b.disabled=true;toast('Secure session confirmed');setTimeout(()=>window.location.href='zero-hour.html',1200)}
-/* Firebase login gate: lobby cannot be opened as an anonymous page. */
-auth.onAuthStateChanged(user=>{if(!user){window.location.replace('index.html');return}displayUser(user);loadLocalData();$('authGate').classList.add('hide');$('lobbyApp').style.visibility='visible';setTimeout(()=>$('boot').classList.add('hide'),350)});
-/* Close panels when clicking outside */
-document.addEventListener('click',e=>{if(e.target.classList.contains('modal'))e.target.classList.remove('show')});
-/* THREE.JS WARZONE CORE */
-let scene,camera,renderer,sphere,ring,ring2,warParticles,balls=[];
-function init3D(){
-const holder=$('threeDScene');if(!holder||typeof THREE==='undefined')return;scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(60,holder.clientWidth/holder.clientHeight,.1,1000);camera.position.z=6;
-renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setSize(holder.clientWidth,holder.clientHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));holder.appendChild(renderer.domElement);
-scene.add(new THREE.AmbientLight(0x222222,1.2));const light=new THREE.PointLight(0xff2222,3,100);light.position.set(2,3,4);scene.add(light);const blue=new THREE.PointLight(0x2244ff,2,100);blue.position.set(-3,-2,3);scene.add(blue);
-const sg=new THREE.IcosahedronGeometry(1.45,2);const sm=new THREE.MeshStandardMaterial({color:0x550000,emissive:0x220000,metalness:.8,roughness:.25});sphere=new THREE.Mesh(sg,sm);scene.add(sphere);
-const rg=new THREE.TorusGeometry(2,.035,16,100);ring=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xff2222}));ring.rotation.x=Math.PI/2;scene.add(ring);
-ring2=new THREE.Mesh(new THREE.TorusGeometry(2.25,.025,16,100),new THREE.MeshBasicMaterial({color:0x2266ff}));ring2.rotation.y=Math.PI/3;scene.add(ring2);
-const bg=new THREE.BufferGeometry(),pos=new Float32Array(270*3);for(let i=0;i<270;i++){pos[i*3]=(Math.random()-.5)*12;pos[i*3+1]=(Math.random()-.5)*8;pos[i*3+2]=(Math.random()-.5)*8}bg.setAttribute('position',new THREE.BufferAttribute(pos,3));warParticles=new THREE.Points(bg,new THREE.PointsMaterial({color:0xff2222,size:.035,transparent:true,opacity:.8}));scene.add(warParticles);
-const ballGeo=new THREE.SphereGeometry(.08,12,12),ballMat=new THREE.MeshBasicMaterial({color:0xff3333});for(let i=0;i<18;i++){let b=new THREE.Mesh(ballGeo,ballMat),a=i/18*Math.PI*2;b.position.set(Math.cos(a)*2.7,Math.sin(a)*2.7,(Math.random()-.5)*1.5);scene.add(b);balls.push(b)}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0x080808,metalness:.5,roughness:.8}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.8;scene.add(ground);const grid=new THREE.GridHelper(20,20,0xff2222,0x222222);grid.position.y=-1.78;scene.add(grid);scene.fog=new THREE.FogExp2(0x050505,.08);
-let mx=0,my=0;document.addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
-function animate(){requestAnimationFrame(animate);sphere.rotation.x+=.004;sphere.rotation.y+=.008+mx*.01;sphere.rotation.x+=my*.01;warParticles.rotation.y+=.0008;warParticles.rotation.x+=.0003;ring.rotation.z+=.012;ring.rotation.y+=mx*.005;ring2.rotation.x+=.008+my*.005;ring2.rotation.z-=.006;balls.forEach((b,i)=>{let a=Date.now()*.001+i;b.position.y=Math.sin(a)*2.5;b.position.x=Math.cos(a)*2.5});renderer.render(scene,camera)}animate();
-window.addEventListener('resize',()=>{const w=holder.clientWidth,h=holder.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});
+const auth = firebase.auth();
+let db = null;
+try { db = firebase.firestore(); } catch(e) {}
+
+let currentUser = null, coins = 1000, gems = 10, level = 1, purchased = [];
+const $ = id => document.getElementById(id);
+
+function playSound(){
+  const sw = $('soundSwitch');
+  if(sw && !sw.classList.contains('on')) return;
+  const s = $('clickSound');
+  if(s){ s.currentTime = 0; s.play().catch(()=>{}); }
 }
-window.addEventListener('load',()=>setTimeout(init3D,80));
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toast);
+  window.__toast = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function openPanel(id){
+  playSound();
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
+  $(id).classList.add('open');
+}
+function closePanels(){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
+}
+function openModal(id){
+  playSound();
+  $(id).classList.add('show');
+}
+function closeModal(id){
+  $(id).classList.remove('show');
+}
+function toggleSwitch(el){
+  el.classList.toggle('on');
+  playSound();
+  toast(el.classList.contains('on') ? 'Module enabled' : 'Module disabled');
+}
+
+function selectMode(modeName, btn){
+  playSound();
+  document.querySelectorAll('.mode-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  $('selectedModeText').textContent = modeName;
+  localStorage.setItem('zh_mode', modeName);
+  toast('Deployment Mode: ' + modeName);
+}
+
+function equipWeapon(fullName, shortCode, statsText, hexColor, btnId){
+  playSound();
+  document.querySelectorAll('#armoryPanel .action').forEach(b=>{
+    b.classList.remove('equipped');
+    b.textContent = 'EQUIP';
+  });
+  const btn = $(btnId);
+  if(btn){ btn.classList.add('equipped'); btn.textContent = 'EQUIPPED'; }
+  $('hudWeaponName').textContent = fullName;
+  $('hudWeaponStats').textContent = statsText;
+  $('activeWeaponBadge').textContent = shortCode;
+  $('invWeaponTitle').textContent = fullName;
+  if(window.setReactorColor) window.setReactorColor(hexColor);
+  toast(fullName + ' locked into 3D Core');
+}
+
+function displayUser(user){
+  currentUser = user;
+  let name = user.displayName || ((user.email || 'RISHI').split('@')[0]);
+  name = name.slice(0, 18).toUpperCase();
+  $('playerName').textContent = name;
+  $('profileName').textContent = name;
+  const mailText = user.email || (user.isAnonymous ? 'Guest Operative' : 'Google Operative');
+  $('profileEmail').textContent = mailText;
+  $('settingsEmail').textContent = mailText;
+}
+
+async function loadPlayerData(user){
+  try{
+    coins = Number(localStorage.getItem('rmCoins') || 1000);
+    gems = Number(localStorage.getItem('rmGems') || 10);
+    purchased = JSON.parse(localStorage.getItem('rmItems') || '[]');
+  }catch(e){}
+
+  if(db && user){
+    try{
+      const snap = await db.collection('players').doc(user.uid).get();
+      if(snap.exists){
+        const d = snap.data();
+        if(typeof d.coins === 'number') coins = d.coins;
+        if(typeof d.gems === 'number') gems = d.gems;
+        if(typeof d.level === 'number') level = d.level;
+        if(Array.isArray(d.inventory)) purchased = d.inventory;
+      }
+    }catch(e){}
+  }
+  updateCurrencyUI();
+}
+
+function updateCurrencyUI(){
+  $('coinValue').textContent = coins;
+  $('gemValue').textContent = gems;
+  const lvlStr = String(level).padStart(2, '0');
+  $('lvlValue').textContent = lvlStr;
+  $('statLevel').textContent = lvlStr;
+  if(purchased.length){
+    $('purchasedList').innerHTML = purchased.map(i => `<div class="listItem"><div class="miniAvatar">⚡</div><div class="grow"><strong>${i.toUpperCase()}</strong><small>Black Market Unlock</small></div><span class="badge">OWNED</span></div>`).join('');
+  }
+}
+
+async function savePlayerData(){
+  try{
+    localStorage.setItem('rmCoins', coins);
+    localStorage.setItem('rmGems', gems);
+    localStorage.setItem('rmItems', JSON.stringify(purchased));
+  }catch(e){}
+  if(db && currentUser){
+    try{
+      await db.collection('players').doc(currentUser.uid).set({
+        coins, gems, inventory: purchased,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge: true});
+    }catch(e){}
+  }
+}
+
+function buyItem(name, cost){
+  playSound();
+  if(coins < cost){ toast('Insufficient Warzone Coins'); return; }
+  coins -= cost;
+  if(!purchased.includes(name)) purchased.push(name);
+  updateCurrencyUI();
+  savePlayerData();
+  toast(name + ' acquired • 🪙 -' + cost);
+}
+
+function logout(){
+  playSound();
+  auth.signOut().then(()=>window.location.replace('index.html')).catch(()=>window.location.replace('index.html'));
+}
+
+function startGame(){
+  if(!currentUser){ window.location.replace('index.html'); return; }
+  playSound();
+  const b = $('playBtn');
+  b.textContent = '⏳ LAUNCHING DROP POD...';
+  b.disabled = true;
+  if(window.triggerLaunchWarp) window.triggerLaunchWarp();
+  toast('Entering ' + $('selectedModeText').textContent + '...');
+  setTimeout(()=>window.location.href = 'zero-hour.html', 1250);
+}
+
+auth.onAuthStateChanged(async user => {
+  if(!user){ window.location.replace('index.html'); return; }
+  displayUser(user);
+  await loadPlayerData(user);
+  $('authGate').classList.add('hide');
+  $('lobbyApp').style.visibility = 'visible';
+  setTimeout(()=>$('boot').classList.add('hide'), 350);
+});
+
+document.addEventListener('click', e => {
+  if(e.target.classList.contains('modal')) e.target.classList.remove('show');
+});
+
+/* =========================================================
+   FULLSCREEN 3D DANGEROUS WARZONE BUNKER & REACTOR ENGINE
+========================================================= */
+let autoOrbit = true;
+let targetCamPos = { x: 0, y: 1.4, z: 7.4 };
+let userRotY = 0, userRotX = 0.08;
+let isDragging = false, prevX = 0, prevY = 0;
+let warpActive = false;
+
+function setCameraPreset(preset, btn){
+  playSound();
+  document.querySelectorAll('.cam-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(preset === 'close') targetCamPos = { x: 0, y: 0.9, z: 4.3 };
+  else if(preset === 'wide') targetCamPos = { x: 0, y: 3.2, z: 11.2 };
+  else targetCamPos = { x: 0, y: 1.4, z: 7.4 };
+}
+
+function toggleOrbit(el){
+  el.classList.toggle('on');
+  autoOrbit = el.classList.contains('on');
+  playSound();
+  toast(autoOrbit ? '3D Auto-Orbit ON' : 'Manual 3D Inspection');
+}
+
+function toggleParticles(el){
+  el.classList.toggle('on');
+  playSound();
+  if(window.__emberPoints) window.__emberPoints.visible = el.classList.contains('on');
+}
+
+function init3DWorld(){
+  const canvas = $('worldCanvas');
+  if(!canvas || typeof THREE === 'undefined') return;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x060306, 0.042);
+
+  const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 160);
+  camera.position.set(0, 1.4, 7.4);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x040306, 1);
+
+  // Atmospheric & Dangerous Lights
+  const ambient = new THREE.AmbientLight(0x22141a, 1.4);
+  scene.add(ambient);
+
+  const coreLight = new THREE.PointLight(0xff1e32, 4.5, 28);
+  coreLight.position.set(0, 0.8, 0);
+  scene.add(coreLight);
+
+  const rimCrimson = new THREE.PointLight(0xff2a00, 3.2, 35);
+  rimCrimson.position.set(6, 4, 5);
+  scene.add(rimCrimson);
+
+  const rimCyan = new THREE.PointLight(0x1b5eff, 2.2, 35);
+  rimCyan.position.set(-7, 3, -4);
+  scene.add(rimCyan);
+
+  // Master Bunkers Group (rotates via user drag)
+  const bunkerGroup = new THREE.Group();
+  scene.add(bunkerGroup);
+
+  // Tactical Floor + Laser Grid + Hazard Containment Ring
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x090a0f, metalness: 0.85, roughness: 0.35 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -2.1;
+  bunkerGroup.add(floor);
+
+  const grid = new THREE.GridHelper(48, 36, 0xff1e32, 0x241016);
+  grid.position.y = -2.08;
+  bunkerGroup.add(grid);
+
+  // Containment Pedestal Rings on Floor
+  const baseRing1 = new THREE.Mesh(
+    new THREE.RingGeometry(2.5, 2.75, 48),
+    new THREE.MeshBasicMaterial({ color: 0xff1e32, side: THREE.DoubleSide })
+  );
+  baseRing1.rotation.x = -Math.PI / 2;
+  baseRing1.position.y = -2.06;
+  bunkerGroup.add(baseRing1);
+
+  const baseRing2 = new THREE.Mesh(
+    new THREE.RingGeometry(3.4, 3.48, 64),
+    new THREE.MeshBasicMaterial({ color: 0xff8c24, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+  );
+  baseRing2.rotation.x = -Math.PI / 2;
+  baseRing2.position.y = -2.05;
+  bunkerGroup.add(baseRing2);
+
+  // 8 Armored Bunker Pillars + Red Laser Beams around the Core
+  const pillarGeo = new THREE.BoxGeometry(0.55, 7.5, 0.55);
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x141722, metalness: 0.85, roughness: 0.3 });
+  const stripGeo = new THREE.BoxGeometry(0.08, 6.4, 0.6);
+  const stripMat = new THREE.MeshBasicMaterial({ color: 0xff1e32 });
+
+  for(let i = 0; i < 8; i++){
+    const angle = (i / 8) * Math.PI * 2;
+    const radius = 6.8;
+    const px = Math.cos(angle) * radius;
+    const pz = Math.sin(angle) * radius;
+
+    const pillar = new THREE.Mesh(pillarGeo, pillarMat);
+    pillar.position.set(px, 1.6, pz);
+    pillar.lookAt(0, 1.6, 0);
+    bunkerGroup.add(pillar);
+
+    const strip = new THREE.Mesh(stripGeo, stripMat);
+    strip.position.set(px, 1.6, pz);
+    strip.lookAt(0, 1.6, 0);
+    bunkerGroup.add(strip);
+  }
+
+  // CENTRAL DANGEROUS REACTOR CORE
+  const reactorGroup = new THREE.Group();
+  reactorGroup.position.y = 0.45;
+  bunkerGroup.add(reactorGroup);
+
+  // Inner Plasma Heart
+  const innerGeo = new THREE.OctahedronGeometry(0.95, 1);
+  const innerMat = new THREE.MeshBasicMaterial({ color: 0xff2a3c, wireframe: false });
+  const innerHeart = new THREE.Mesh(innerGeo, innerMat);
+  reactorGroup.add(innerHeart);
+
+  // Armored Wireframe Cage
+  const cageGeo = new THREE.IcosahedronGeometry(1.48, 1);
+  const cageMat = new THREE.MeshStandardMaterial({
+    color: 0x3b050b, emissive: 0x55000a, metalness: 0.9, roughness: 0.2, wireframe: true
+  });
+  const cageMesh = new THREE.Mesh(cageGeo, cageMat);
+  reactorGroup.add(cageMesh);
+
+  // 3 Gyroscopic Containment Rings
+  const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xff1e32 });
+  const gyro1 = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.045, 16, 100), ringMat1);
+  gyro1.rotation.x = Math.PI / 2.3;
+  reactorGroup.add(gyro1);
+
+  const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xff8c24 });
+  const gyro2 = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.03, 16, 100), ringMat2);
+  gyro2.rotation.y = Math.PI / 3;
+  reactorGroup.add(gyro2);
+
+  const ringMat3 = new THREE.MeshBasicMaterial({ color: 0x29e3ff });
+  const gyro3 = new THREE.Mesh(new THREE.TorusGeometry(2.72, 0.022, 16, 100), ringMat3);
+  gyro3.rotation.x = -Math.PI / 4;
+  reactorGroup.add(gyro3);
+
+  // Orbiting Tactical Drones / Sentinel Spikes
+  const drones = [];
+  const droneGeo = new THREE.ConeGeometry(0.14, 0.42, 4);
+  const droneMat = new THREE.MeshStandardMaterial({ color: 0xff2a3c, emissive: 0x880010, metalness: 0.8, roughness: 0.2 });
+  for(let i = 0; i < 12; i++){
+    const d = new THREE.Mesh(droneGeo, droneMat);
+    const a = (i / 12) * Math.PI * 2;
+    d.userData = { angle: a, radius: 3.1 + (i % 3) * 0.25, speed: 0.6 + (i % 4) * 0.15, yOff: ((i % 3) - 1) * 0.55 };
+    reactorGroup.add(d);
+    drones.push(d);
+  }
+
+  // Rising Fire & Ember Sparks (450 3D particles)
+  const emberCount = 450;
+  const emberGeo = new THREE.BufferGeometry();
+  const emberPos = new Float32Array(emberCount * 3);
+  for(let i = 0; i < emberCount; i++){
+    emberPos[i * 3] = (Math.random() - 0.5) * 24;
+    emberPos[i * 3 + 1] = (Math.random() - 0.5) * 14;
+    emberPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+  }
+  emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPos, 3));
+  const emberMat = new THREE.PointsMaterial({ color: 0xff3b2f, size: 0.065, transparent: true, opacity: 0.85 });
+  const emberPoints = new THREE.Points(emberGeo, emberMat);
+  scene.add(emberPoints);
+  window.__emberPoints = emberPoints;
+
+  // Dynamic Color Switcher when equipping weapons
+  window.setReactorColor = function(hex){
+    coreLight.color.setHex(hex);
+    innerMat.color.setHex(hex);
+    ringMat1.color.setHex(hex);
+    stripMat.color.setHex(hex);
+    baseRing1.material.color.setHex(hex);
+  };
+
+  window.triggerLaunchWarp = function(){
+    warpActive = true;
+    targetCamPos = { x: 0, y: 0.5, z: 1.6 };
+  };
+
+  // Pointer Drag Controls to inspect 3D Bunker
+  function onDown(x, y){ isDragging = true; prevX = x; prevY = y; }
+  function onMove(x, y){
+    if(!isDragging) return;
+    const dx = x - prevX;
+    const dy = y - prevY;
+    prevX = x; prevY = y;
+    userRotY += dx * 0.0065;
+    userRotX = Math.max(-0.22, Math.min(0.45, userRotX + dy * 0.004));
+  }
+  function onUp(){ isDragging = false; }
+
+  canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+  window.addEventListener('mouseup', onUp);
+
+  canvas.addEventListener('touchstart', e => {
+    if(e.touches.length) onDown(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive: true});
+  window.addEventListener('touchmove', e => {
+    if(isDragging && e.touches.length) onMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, {passive: true});
+  window.addEventListener('touchend', onUp);
+
+  // Main 60FPS Render Loop
+  const clock = new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    if(autoOrbit && !isDragging && !warpActive){
+      userRotY += 0.0022;
+    }
+
+    bunkerGroup.rotation.y += (userRotY - bunkerGroup.rotation.y) * 0.08;
+    bunkerGroup.rotation.x += (userRotX - bunkerGroup.rotation.x) * 0.08;
+
+    // Smooth camera preset transition
+    camera.position.x += (targetCamPos.x - camera.position.x) * 0.06;
+    camera.position.y += (targetCamPos.y - camera.position.y) * 0.06;
+    camera.position.z += (targetCamPos.z - camera.position.z) * (warpActive ? 0.12 : 0.06);
+    camera.lookAt(0, 0.35, 0);
+
+    // Reactor Core & Gyro Motion
+    const pulse = 1 + Math.sin(t * 4.5) * 0.07;
+    innerHeart.scale.set(pulse, pulse, pulse);
+    innerHeart.rotation.y = t * 1.4;
+    innerHeart.rotation.x = t * 0.9;
+
+    cageMesh.rotation.y = -t * 0.45;
+    cageMesh.rotation.z = t * 0.3;
+
+    gyro1.rotation.z = t * 1.15;
+    gyro1.rotation.y = Math.sin(t * 0.7) * 0.4;
+    gyro2.rotation.x = -t * 0.95;
+    gyro3.rotation.y = t * 0.8;
+    gyro3.rotation.z = -t * 0.65;
+
+    // Sentinel Drones orbiting core
+    drones.forEach((d, idx) => {
+      const a = d.userData.angle + t * d.userData.speed;
+      d.position.set(
+        Math.cos(a) * d.userData.radius,
+        d.userData.yOff + Math.sin(t * 2.5 + idx) * 0.25,
+        Math.sin(a) * d.userData.radius
+      );
+      d.lookAt(0, 0.45, 0);
+    });
+
+    // Rising Embers
+    const posArr = emberGeo.attributes.position.array;
+    for(let i = 0; i < emberCount; i++){
+      posArr[i * 3 + 1] += warpActive ? 0.18 : 0.024;
+      if(posArr[i * 3 + 1] > 7) posArr[i * 3 + 1] = -7;
+    }
+    emberGeo.attributes.position.needsUpdate = true;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+window.addEventListener('load', () => setTimeout(init3DWorld, 60));
 </script>
 </body>
 </html>
